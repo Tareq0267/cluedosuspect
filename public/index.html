@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluedo Suspect - Join Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="logo-section">
+                <div class="magnifying-glass">🔍</div>
+                <h1>CLUEDO</h1>
+                <h2>SUSPECT</h2>
+                <p class="tagline">Solve the Mystery</p>
+            </div>
+            
+            <form id="loginForm" class="login-form">
+                <div class="input-wrapper">
+                    <label for="username">Detective Name</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        name="username" 
+                        required 
+                        maxlength="15" 
+                        placeholder="Enter your name..."
+                        autocomplete="off"
+                    >
+                    <div class="input-decoration"></div>
+                </div>
+                <button type="submit" class="join-btn">
+                    <span>JOIN INVESTIGATION</span>
+                    <div class="btn-shine"></div>
+                </button>
+            </form>
+            
+            <div class="waiting-info">
+                <div class="player-count">
+                    <span id="playerCount">0</span>/4 Detectives
+                </div>
+                <div class="player-slots">
+                    <div class="slot" id="slot1"></div>
+                    <div class="slot" id="slot2"></div>
+                    <div class="slot" id="slot3"></div>
+                    <div class="slot" id="slot4"></div>
+                </div>
+            </div>
+            
+            <div id="errorMessage" class="error-message"></div>
+        </div>
+        
+        <div class="card-decoration left">
+            <div class="deco-card character"></div>
+            <div class="deco-card weapon"></div>
+        </div>
+        <div class="card-decoration right">
+            <div class="deco-card room"></div>
+            <div class="deco-card character"></div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const playerCount = document.getElementById('playerCount');
+        const slots = [
+            document.getElementById('slot1'),
+            document.getElementById('slot2'),
+            document.getElementById('slot3'),
+            document.getElementById('slot4')
+        ];
+
+        function updatePlayerSlots(players) {
+            const playerNames = Object.keys(players);
+            playerCount.textContent = playerNames.length;
+            
+            slots.forEach((slot, index) => {
+                if (playerNames[index]) {
+                    slot.textContent = playerNames[index].charAt(0).toUpperCase();
+                    slot.classList.add('filled');
+                    slot.title = playerNames[index];
+                } else {
+                    slot.textContent = '';
+                    slot.classList.remove('filled');
+                    slot.title = 'Empty slot';
+                }
+            });
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            
+            if (username) {
+                errorMessage.textContent = '';
+                errorMessage.classList.remove('show');
+                socket.emit('join-game', username);
+            }
+        });
+
+        socket.on('joined-game', (data) => {
+            localStorage.setItem('username', document.getElementById('username').value.trim());
+            updatePlayerSlots(data.players);
+            
+            if (data.gameStarted) {
+                window.location.href = 'game.html';
+            } else {
+                window.location.href = 'game.html';
+            }
+        });
+
+        socket.on('player-joined', (data) => {
+            updatePlayerSlots(data.players);
+        });
+
+        socket.on('game-full', () => {
+            errorMessage.textContent = 'Game is full! Maximum 4 detectives allowed.';
+            errorMessage.classList.add('show');
+        });
+
+        socket.on('game-in-progress', () => {
+            errorMessage.textContent = 'A game is already in progress. Please wait for it to finish.';
+            errorMessage.classList.add('show');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cluedo Suspect - Game</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body class="game-page">
+    <!-- Top Player Area -->
+    <div class="opponent-area top">
+        <div class="opponent-hand" id="topPlayer">
+            <div class="opponent-info">
+                <span class="opponent-name">Waiting...</span>
+                <span class="card-count">0 cards</span>
+            </div>
+            <div class="opponent-cards"></div>
+        </div>
+    </div>
+
+    <!-- Left Player Area -->
+    <div class="opponent-area left">
+        <div class="opponent-hand" id="leftPlayer">
+            <div class="opponent-info">
+                <span class="opponent-name">Waiting...</span>
+                <span class="card-count">0 cards</span>
+            </div>
+            <div class="opponent-cards vertical"></div>
+        </div>
+    </div>
+
+    <!-- Right Player Area -->
+    <div class="opponent-area right">
+        <div class="opponent-hand" id="rightPlayer">
+            <div class="opponent-info">
+                <span class="opponent-name">Waiting...</span>
+                <span class="card-count">0 cards</span>
+            </div>
+            <div class="opponent-cards vertical"></div>
+        </div>
+    </div>
+
+    <!-- Center Game Table -->
+    <div class="game-table">
+        <div class="table-surface">
+            <!-- Case File (Mystery) -->
+            <div class="case-file">
+                <div class="case-file-label">CASE FILE</div>
+                <div class="mystery-cards">
+                    <div class="mystery-card character">?</div>
+                    <div class="mystery-card weapon">?</div>
+                    <div class="mystery-card room">?</div>
+                </div>
+            </div>
+
+            <!-- Turn Indicator -->
+            <div class="turn-indicator">
+                <div class="turn-badge" id="turnBadge">
+                    <span class="turn-text">Waiting for players...</span>
+                </div>
+            </div>
+
+            <!-- Action Area -->
+            <div class="action-area" id="actionArea">
+                <!-- Guess Panel - Ask any player about 2 cards -->
+                <div class="guess-panel" id="guessPanel" style="display: none;">
+                    <h3>🔍 Ask a Player</h3>
+                    <div class="select-group">
+                        <label>Ask Player</label>
+                        <select id="targetPlayerSelect">
+                            <option value="">Select player to ask...</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label>First Card</label>
+                        <select id="card1Select">
+                            <option value="">Select first card...</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label>Second Card</label>
+                        <select id="card2Select">
+                            <option value="">Select second card...</option>
+                        </select>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="makeGuessBtn" class="action-btn suggestion">
+                            🔍 Ask About Cards
+                        </button>
+                        <button id="makeAccusationBtn" class="action-btn accusation">
+                            ⚡ Make Accusation
+                        </button>
+                        <button id="endTurnBtn" class="action-btn skip">
+                            ⏭️ End Turn
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Accusation Panel -->
+                <div class="accusation-panel" id="accusationPanel" style="display: none;">
+                    <h3>⚡ Make Final Accusation</h3>
+                    <p class="warning-text">⚠️ If wrong, you can't ask anymore but must still show cards!</p>
+                    <div class="select-group">
+                        <label>Character</label>
+                        <select id="accuseCharacterSelect">
+                            <option value="">Select character...</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label>Weapon</label>
+                        <select id="accuseWeaponSelect">
+                            <option value="">Select weapon...</option>
+                        </select>
+                    </div>
+                    <div class="select-group">
+                        <label>Room</label>
+                        <select id="accuseRoomSelect">
+                            <option value="">Select room...</option>
+                        </select>
+                    </div>
+                    <div class="action-buttons">
+                        <button id="confirmAccusationBtn" class="action-btn accusation">
+                            ⚡ Confirm Accusation
+                        </button>
+                        <button id="cancelAccusationBtn" class="action-btn skip">
+                            ← Back
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Response Panel - When asked about cards -->
+                <div class="response-panel" id="responsePanel" style="display: none;">
+                    <h3>📋 You Were Asked About Cards</h3>
+                    <div class="guess-display" id="guessDisplay"></div>
+                    <div class="response-cards" id="responseCards"></div>
+                    <button id="noCardsBtn" class="action-btn secondary" style="display: none;">
+                        ❌ I have NONE of these cards
+                    </button>
+                </div>
+
+                <!-- Waiting Panel -->
+                <div class="waiting-panel" id="waitingPanel">
+                    <div class="waiting-spinner"></div>
+                    <p>Waiting for other players...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Player (You) -->
+    <div class="player-area">
+        <div class="player-info-bar">
+            <div class="player-badge">
+                <span class="player-name" id="myName">You</span>
+                <span class="status-indicator" id="myStatus"></span>
+            </div>
+        </div>
+        <div class="my-hand" id="myHand">
+            <!-- Cards will be populated here -->
+        </div>
+    </div>
+
+    <!-- Evidence Notepad -->
+    <div class="notepad-toggle" id="notepadToggle">📝</div>
+    <div class="evidence-notepad" id="evidenceNotepad">
+        <div class="notepad-header">
+            <h3>🕵️ Detective Notes</h3>
+            <button class="close-notepad" id="closeNotepad">×</button>
+        </div>
+        <div class="notepad-content">
+            <div class="evidence-section">
+                <h4>Characters</h4>
+                <div class="evidence-list" id="characterEvidence"></div>
+            </div>
+            <div class="evidence-section">
+                <h4>Weapons</h4>
+                <div class="evidence-list" id="weaponEvidence"></div>
+            </div>
+            <div class="evidence-section">
+                <h4>Rooms</h4>
+                <div class="evidence-list" id="roomEvidence"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Log -->
+    <div class="game-log" id="gameLog">
+        <div class="log-header">
+            <span>📜 Game Log</span>
+            <button class="toggle-log" id="toggleLog">−</button>
+        </div>
+        <div class="log-content" id="logContent"></div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-card">
+            <div class="modal-icon" id="modalIcon">🎉</div>
+            <h2 id="modalTitle">Title</h2>
+            <p id="modalMessage">Message</p>
+            <button class="modal-btn" id="modalClose">OK</button>
+        </div>
+    </div>
+
+    <!-- Card Shown Modal -->
+    <div class="modal-overlay" id="cardShownModal">
+        <div class="modal-card">
+            <div class="modal-icon">🃏</div>
+            <h2>Card Revealed!</h2>
+            <p id="cardShownMessage"></p>
+            <div class="shown-card" id="shownCard"></div>
+            <button class="modal-btn" id="cardShownClose">Got it!</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
